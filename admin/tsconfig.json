@@ -27,7 +27,10 @@
     "include": [
         "src/**/*.ts",
         "src/**/*.tsx",
-        "vite.config.ts"
+        "server/**/*.ts",
+        "playtest/**/*.ts",
+        "vite.config.ts",
+        "vitest.config.ts"
     ],
     "exclude": [
         "dist",

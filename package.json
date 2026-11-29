@@ -22,7 +22,8 @@
     "admin:preview": "vite preview --config admin/vite.config.ts",
     "admin:typecheck": "tsc --project admin/tsconfig.json",
     "admin:lint": "eslint admin/src/**/*.{ts,tsx}",
-    "admin:check": "npm run admin:typecheck && npm run admin:lint && npm run admin:build"
+    "admin:check": "npm run admin:typecheck && npm run admin:lint && npm run admin:build",
+    "admin:test": "vitest run --config admin/vitest.config.ts"
   },
   "engines": {
     "node": ">=24.0.0"

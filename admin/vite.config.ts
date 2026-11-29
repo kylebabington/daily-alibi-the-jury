@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
+import { playtestPlugin } from './server/playtest/plugin';
 
 export default defineConfig({
     root: fileURLToPath(new URL('.', import.meta.url)),
@@ -9,6 +10,7 @@ export default defineConfig({
     plugins: [
         react(),
         tailwind(),
+        playtestPlugin(),
     ],
 
     server: {

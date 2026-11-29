@@ -4,6 +4,7 @@ import AdminLayout from './components/AdminLayout';
 import Dashboard from './pages/Dashboard';
 import CaseLibrary from './pages/CaseLibrary';
 import CaseInspector from './pages/CaseInspector';
+import PlaytestLab from './pages/PlaytestLab';
 
 import {
     navigationItems,
@@ -33,26 +34,27 @@ export default function App() {
             onNavigate={handleNavigate}
         >
             {activePage === 'dashboard' ? (
-                <Dashboard onNavigate={handleNavigate} />
+                <Dashboard
+                    onNavigate={handleNavigate}
+                />
             ) : activePage === 'case-library' ? (
                 selectedCaseId ? (
                     <CaseInspector
                         key={selectedCaseId}
                         caseId={selectedCaseId}
-                        onBack={() => setSelectedCaseId(null)}
+                        onBack={() => {
+                            setSelectedCaseId(null);
+                        }}
                     />
                 ) : (
                     <CaseLibrary
                         onInspect={setSelectedCaseId}
                     />
                 )
+            ) : activePage === 'playtest-lab' ? (
+                <PlaytestLab />
             ) : (
-                <section
-                    className="
-            rounded-xl border border-admin-border
-            bg-admin-surface p-8
-          "
-                >
+                <section className="rounded-xl border border-admin-border bg-admin-surface p-8">
                     <span
                         aria-hidden="true"
                         className="text-4xl text-admin-accent"
@@ -68,14 +70,7 @@ export default function App() {
                         {currentPage.description}
                     </p>
 
-                    <div
-                        className="
-              mt-6 inline-flex rounded-full
-              border border-admin-warning/20
-              bg-admin-warning/10 px-3 py-1
-              text-xs text-admin-warning
-            "
-                    >
+                    <div className="mt-6 inline-flex rounded-full border border-admin-warning/20 bg-admin-warning/10 px-3 py-1 text-xs text-admin-warning">
                         Not implemented yet
                     </div>
                 </section>

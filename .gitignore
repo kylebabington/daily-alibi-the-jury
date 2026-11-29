@@ -13,3 +13,6 @@ dist
 /test-results/
 /artifacts/screenshots/
 /playwright/.auth/
+/playtest-architecture.txt
+
+/playtest-server-contracts.txt
