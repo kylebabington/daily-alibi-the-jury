@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+    --color-admin-background: #090d14;
+    --color-admin-sidebar: #0e131d;
+    --color-admin-surface: #141b27;
+    --color-admin-elevated: #1b2533;
+    --color-admin-border: #283344;
+
+    --color-admin-text: #e8edf5;
+    --color-admin-muted: #94a3b8;
+
+    --color-admin-accent: #d6a64f;
+    --color-admin-accent-hover: #edbf6b;
+
+    --color-admin-success: #4ade80;
+    --color-admin-warning: #fbbf24;
+    --color-admin-danger: #f87171;
+}
+
+:root {
+    font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    color-scheme: dark;
+    background-color: var(--color-admin-background);
+    color: var(--color-admin-text);
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    outline-offset: 4px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-admin-accent);
+}
+
+::selection {
+    background: var(--color-admin-accent);
+    color: var(--color-admin-background);
+}

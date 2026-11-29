@@ -2,3 +2,14 @@ node_modules
 .DS_Store
 dist
 .env
+
+# Command Center generated files
+/admin/dist/
+/admin/.env
+/admin/.env.local
+
+# Playwright generated files
+/playwright-report/
+/test-results/
+/artifacts/screenshots/
+/playwright/.auth/
