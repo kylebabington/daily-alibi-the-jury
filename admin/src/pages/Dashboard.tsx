@@ -1,36 +1,11 @@
 import MetricCard from '../components/MetricCard';
+import { getLibraryStatistics } from '../services/caseService';
 import type { AdminPage } from '../types/navigation';
 
 interface DashboardProps {
     onNavigate: (page: AdminPage) => void;
 }
 
-const metrics = [
-    {
-        label: 'Total Cases',
-        value: null,
-        description: 'Case library not connected',
-        icon: '▤',
-    },
-    {
-        label: 'Ready to Publish',
-        value: null,
-        description: 'Publishing pipeline not connected',
-        icon: '✓',
-    },
-    {
-        label: 'Daily Players',
-        value: null,
-        description: 'Live analytics not connected',
-        icon: '▥',
-    },
-    {
-        label: 'Completion Rate',
-        value: null,
-        description: 'Live analytics not connected',
-        icon: '◎',
-    },
-];
 
 const pipeline = [
     {
@@ -90,6 +65,36 @@ const quickActions: {
 export default function Dashboard({
     onNavigate,
 }: DashboardProps) {
+
+    const statistics = getLibraryStatistics();
+
+    const metrics = [
+        {
+            label: 'Total Cases',
+            value: statistics.total,
+            description:
+                `${statistics.legacy} legacy · ${statistics.advanced} advanced`,
+            icon: '▤',
+        },
+        {
+            label: 'Validated Cases',
+            value: statistics.validated,
+            description: 'Advanced integrity checks passed',
+            icon: '✓',
+        },
+        {
+            label: 'Daily Players',
+            value: null,
+            description: 'Live analytics not connected',
+            icon: '▥',
+        },
+        {
+            label: 'Completion Rate',
+            value: null,
+            description: 'Live analytics not connected',
+            icon: '◎',
+        },
+    ];
     return (
         <div className="space-y-8">
             <section>
@@ -256,6 +261,18 @@ export default function Dashboard({
                 </h3>
 
                 <dl className="mt-4 divide-y divide-admin-border">
+
+                    <div className="flex justify-between gap-4 py-3">
+                        <dt className="text-sm text-admin-muted">
+                            Current configured case
+                        </dt>
+
+                        <dd className="text-right text-sm text-admin-accent">
+                            {statistics.activeCase
+                                ? `#${String(statistics.activeCase.number).padStart(3, '0')} — ${statistics.activeCase.title}`
+                                : 'Unavailable'}
+                        </dd>
+                    </div>
                     <div className="flex justify-between gap-4 py-3">
                         <dt className="text-sm text-admin-muted">
                             Administration environment
@@ -271,8 +288,8 @@ export default function Dashboard({
                             Case Library
                         </dt>
 
-                        <dd className="text-sm text-admin-warning">
-                            Not connected
+                        <dd className="text-sm text-admin-success">
+                            {statistics.total} cases connected
                         </dd>
                     </div>
 

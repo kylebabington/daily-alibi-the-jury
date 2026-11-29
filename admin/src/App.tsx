@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import AdminLayout from './components/AdminLayout';
 import Dashboard from './pages/Dashboard';
+import CaseLibrary from './pages/CaseLibrary';
+import CaseInspector from './pages/CaseInspector';
 
 import {
     navigationItems,
@@ -12,18 +14,38 @@ export default function App() {
     const [activePage, setActivePage] =
         useState<AdminPage>('dashboard');
 
+    const [selectedCaseId, setSelectedCaseId] =
+        useState<string | null>(null);
+
     const currentPage =
         navigationItems.find(
             (item) => item.id === activePage
         ) ?? navigationItems[0];
 
+    function handleNavigate(page: AdminPage) {
+        setSelectedCaseId(null);
+        setActivePage(page);
+    }
+
     return (
         <AdminLayout
             activePage={activePage}
-            onNavigate={setActivePage}
+            onNavigate={handleNavigate}
         >
             {activePage === 'dashboard' ? (
-                <Dashboard onNavigate={setActivePage} />
+                <Dashboard onNavigate={handleNavigate} />
+            ) : activePage === 'case-library' ? (
+                selectedCaseId ? (
+                    <CaseInspector
+                        key={selectedCaseId}
+                        caseId={selectedCaseId}
+                        onBack={() => setSelectedCaseId(null)}
+                    />
+                ) : (
+                    <CaseLibrary
+                        onInspect={setSelectedCaseId}
+                    />
+                )
             ) : (
                 <section
                     className="
