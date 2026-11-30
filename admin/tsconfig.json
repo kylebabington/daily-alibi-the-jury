@@ -30,7 +30,12 @@
         "server/**/*.ts",
         "playtest/**/*.ts",
         "vite.config.ts",
-        "vitest.config.ts"
+        "vitest.config.ts",
+        "../scripts/screenshots/types.ts",
+        "../scripts/screenshots/config.ts",
+        "../scripts/screenshots/manifest.ts",
+        "../scripts/screenshots/artifactRoot.ts",
+        "../scripts/screenshots/png.ts"
     ],
     "exclude": [
         "dist",

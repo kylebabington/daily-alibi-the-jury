@@ -35,10 +35,26 @@ import {
     playtestSessions,
 } from './session';
 
+import {
+    isVerdictPlanOutcome,
+    planVerdict,
+} from './verdictPlanner';
+
+import {
+    createScreenshotsApi,
+} from '../screenshots/api';
+
 export function createPlaytestApi(
-    store: PlaytestSessionStore = playtestSessions
+    store: PlaytestSessionStore = playtestSessions,
+    options: {
+        artifactRoot?: string;
+    } = {}
 ) {
     const api = new Hono();
+    api.route(
+        '/',
+        createScreenshotsApi(options.artifactRoot)
+    );
 
     // All playtest responses must remain uncached.
 
@@ -134,6 +150,21 @@ export function createPlaytestApi(
         return c.json(session);
     });
 
+    api.delete('/playtest/sessions/:sessionId', (c) => {
+        const removed = store.remove(
+            c.req.param('sessionId')
+        );
+
+        if (!removed) {
+            throw new PlaytestSessionError(
+                'Playtest session not found.',
+                404
+            );
+        }
+
+        return c.body(null, 204);
+    });
+
     api.post(
         '/playtest/sessions/:sessionId/restart',
         (c) => {
@@ -142,6 +173,74 @@ export function createPlaytestApi(
             );
 
             return c.json(session, 201);
+        }
+    );
+
+    // Local-only screenshot tooling: deterministic verdict plans.
+    // Never mutate progress or submit a verdict.
+
+    api.post(
+        '/playtest/sessions/:sessionId/verdict-plan',
+        async (c) => {
+            const sessionId = c.req.param('sessionId');
+            const session = store.get(sessionId);
+            const gameCase = store.getCase(sessionId);
+
+            let body: unknown;
+
+            try {
+                body = await c.req.json<unknown>();
+            } catch {
+                return c.json<GameErrorResponse>(
+                    {
+                        status: 'error',
+                        message: 'Invalid JSON request.',
+                    },
+                    400
+                );
+            }
+
+            if (
+                typeof body !== 'object' ||
+                body === null ||
+                !('outcome' in body) ||
+                !isVerdictPlanOutcome(body.outcome)
+            ) {
+                return c.json<GameErrorResponse>(
+                    {
+                        status: 'error',
+                        message:
+                            'A valid verdict-plan outcome is required ' +
+                            '(perfect, partial, or incorrect).',
+                    },
+                    400
+                );
+            }
+
+            const plan = planVerdict(gameCase, body.outcome);
+
+            // Read-only guarantee: session progress/verdict unchanged.
+            const after = store.get(sessionId);
+
+            if (
+                JSON.stringify(after.progress) !==
+                JSON.stringify(session.progress)
+            ) {
+                throw new Error(
+                    'Verdict planner mutated session progress.'
+                );
+            }
+
+            if (
+                JSON.stringify(after.verdict) !==
+                JSON.stringify(session.verdict)
+            ) {
+                throw new Error(
+                    'Verdict planner mutated session verdict.'
+                );
+            }
+
+            return c.json(plan);
         }
     );
 

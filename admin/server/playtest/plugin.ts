@@ -25,12 +25,18 @@ export function playtestPlugin(): Plugin {
                     const isGameplayRequest =
                         pathname.startsWith('/api/');
 
-                    const isPlaytestRequest =
-                        pathname.startsWith('/playtest/sessions');
+                    const isPlaytestSessionRequest =
+                        pathname === '/playtest/sessions' ||
+                        pathname.startsWith('/playtest/sessions/');
+
+                    const isScreenshotRequest =
+                        pathname === '/playtest/screenshots' ||
+                        pathname.startsWith('/playtest/screenshots/');
 
                     if (
                         !isGameplayRequest &&
-                        !isPlaytestRequest
+                        !isPlaytestSessionRequest &&
+                        !isScreenshotRequest
                     ) {
                         next();
                         return;

@@ -13,7 +13,7 @@
     "login": "devvit login",
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
-    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\" \"scripts/screenshots/**/*.test.ts\"",
     "test:client": "vitest run --config vitest.config.ts",
     "test:client:watch": "vitest --config vitest.config.ts",
     "test:all": "npm run test:unit && npm run test:client",
@@ -23,7 +23,10 @@
     "admin:typecheck": "tsc --project admin/tsconfig.json",
     "admin:lint": "eslint admin/src/**/*.{ts,tsx}",
     "admin:check": "npm run admin:typecheck && npm run admin:lint && npm run admin:build",
-    "admin:test": "vitest run --config admin/vitest.config.ts"
+    "admin:test": "vitest run --config admin/vitest.config.ts",
+    "screenshots": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/screenshots/cli.ts",
+    "screenshots:typecheck": "tsc --build tools/tsconfig.screenshots.json",
+    "screenshots:test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"scripts/screenshots/**/*.test.ts\""
   },
   "engines": {
     "node": ">=24.0.0"

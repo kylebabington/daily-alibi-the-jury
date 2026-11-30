@@ -345,6 +345,176 @@ describe('Playtest API', () => {
         expect(oldSession.status).toBe(404);
     });
 
+    it('deletes a session and blocks gameplay', async () => {
+        const {
+            api,
+            session,
+            headers,
+        } = setup();
+
+        const deleted = await api.request(
+            `/playtest/sessions/${session.id}`,
+            {
+                method: 'DELETE',
+            }
+        );
+
+        expect(deleted.status).toBe(204);
+        expect(
+            deleted.headers.get('Cache-Control')
+        ).toBe('no-store');
+
+        const missingSession = await api.request(
+            `/playtest/sessions/${session.id}`
+        );
+
+        expect(missingSession.status).toBe(404);
+
+        const blockedCase = await api.request(
+            '/api/case',
+            { headers }
+        );
+
+        expect(blockedCase.status).toBe(404);
+    });
+
+    it('rejects deleting an unknown session', async () => {
+        const { api } = setup();
+
+        const response = await api.request(
+            '/playtest/sessions/missing-session',
+            {
+                method: 'DELETE',
+            }
+        );
+
+        expect(response.status).toBe(404);
+        expect(
+            response.headers.get('Cache-Control')
+        ).toBe('no-store');
+    });
+
+    it('deletes one session without affecting another', async () => {
+        const store = new PlaytestSessionStore();
+        const api = createPlaytestApi(store);
+        const first = store.create('case-004');
+        const second = store.create('case-001');
+
+        const deleted = await api.request(
+            `/playtest/sessions/${first.id}`,
+            {
+                method: 'DELETE',
+            }
+        );
+
+        expect(deleted.status).toBe(204);
+
+        const remaining = await api.request(
+            `/playtest/sessions/${second.id}`
+        );
+
+        expect(remaining.status).toBe(200);
+        expect(await remaining.json()).toMatchObject({
+            id: second.id,
+            caseId: 'case-001',
+        });
+
+        const removed = await api.request(
+            `/playtest/sessions/${first.id}`
+        );
+
+        expect(removed.status).toBe(404);
+    });
+
+    it('returns a local-only verdict plan without mutating the session', async () => {
+        const { api, session, store } = setup('case-004');
+        const before = store.get(session.id);
+
+        const response = await api.request(
+            `/playtest/sessions/${session.id}/verdict-plan`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    outcome: 'perfect',
+                }),
+            }
+        );
+
+        expect(response.status).toBe(200);
+        expect(
+            response.headers.get('Cache-Control')
+        ).toBe('no-store');
+
+        const plan = await response.json();
+
+        expect(plan).toMatchObject({
+            applicable: true,
+            outcome: 'perfect',
+            caseId: 'case-004',
+            expectedHeading: 'Perfect Verdict',
+        });
+
+        const after = store.get(session.id);
+
+        expect(after.progress).toEqual(before.progress);
+        expect(after.verdict).toEqual(before.verdict);
+
+        const caseResponse = await api.request(
+            '/api/case',
+            {
+                headers: {
+                    'X-Playtest-Session': session.id,
+                },
+            }
+        );
+
+        expect(caseResponse.status).toBe(200);
+        expect(await caseResponse.json()).toMatchObject({
+            solution: null,
+            verdict: null,
+        });
+    });
+
+    it('rejects invalid verdict-plan outcomes and unknown sessions', async () => {
+        const { api, session } = setup();
+
+        const invalid = await api.request(
+            `/playtest/sessions/${session.id}/verdict-plan`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    outcome: 'almost',
+                }),
+            }
+        );
+
+        expect(invalid.status).toBe(400);
+        expect(
+            invalid.headers.get('Cache-Control')
+        ).toBe('no-store');
+
+        const missing = await api.request(
+            '/playtest/sessions/missing-session/verdict-plan',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    outcome: 'perfect',
+                }),
+            }
+        );
+
+        expect(missing.status).toBe(404);
+    });
+
     it('disables response caching', async () => {
         const { api, headers } = setup();
 

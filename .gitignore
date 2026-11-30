@@ -12,6 +12,7 @@ dist
 /playwright-report/
 /test-results/
 /artifacts/screenshots/
+/artifacts/command-center/
 /playwright/.auth/
 /playtest-architecture.txt
 

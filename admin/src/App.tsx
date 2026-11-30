@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import CaseLibrary from './pages/CaseLibrary';
 import CaseInspector from './pages/CaseInspector';
 import PlaytestLab from './pages/PlaytestLab';
+import ScreenshotStudio from './pages/ScreenshotStudio';
 
 import {
     navigationItems,
@@ -53,6 +54,8 @@ export default function App() {
                 )
             ) : activePage === 'playtest-lab' ? (
                 <PlaytestLab />
+            ) : activePage === 'screenshots' ? (
+                <ScreenshotStudio />
             ) : (
                 <section className="rounded-xl border border-admin-border bg-admin-surface p-8">
                     <span

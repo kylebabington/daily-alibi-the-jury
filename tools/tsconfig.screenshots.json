@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/screenshots",
+    "tsBuildInfoFile": "../dist/types/screenshots/tsconfig.tsbuildinfo",
+    "rootDir": "../scripts/screenshots",
+    "types": ["node"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": [
+    "../scripts/screenshots/**/*.ts"
+  ],
+  "exclude": []
+}
