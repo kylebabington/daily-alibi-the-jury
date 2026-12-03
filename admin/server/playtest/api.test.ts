@@ -98,6 +98,35 @@ describe('Playtest API', () => {
         });
     });
 
+    it('loads registered case-006 without its private solution', async () => {
+        const { api, headers } = setup('case-006');
+
+        const response = await api.request(
+            '/api/case',
+            { headers }
+        );
+
+        expect(response.status).toBe(200);
+
+        const body = await response.json();
+        expect(body).toMatchObject({
+            type: 'case',
+            caseId: 'case-006',
+            verdict: null,
+            solution: null,
+            publicCase: {
+                id: 'case-006',
+                number: 6,
+                title: 'Beneath the Frost',
+                version: 2,
+            },
+        });
+        expect(JSON.stringify(body)).not.toContain(
+            'Adrian Cole sabotaged'
+        );
+        expect(body.publicCase).not.toHaveProperty('solution');
+    });
+
     it('loads legacy cases', async () => {
         const { api, headers } = setup('case-001');
 

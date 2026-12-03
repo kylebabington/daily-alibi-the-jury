@@ -6,6 +6,8 @@ import CaseLibrary from './pages/CaseLibrary';
 import CaseInspector from './pages/CaseInspector';
 import PlaytestLab from './pages/PlaytestLab';
 import ScreenshotStudio from './pages/ScreenshotStudio';
+import CaseFactory from './pages/CaseFactory';
+import QualityControl from './pages/QualityControl';
 
 import {
     navigationItems,
@@ -52,6 +54,10 @@ export default function App() {
                         onInspect={setSelectedCaseId}
                     />
                 )
+            ) : activePage === 'case-factory' ? (
+                <CaseFactory />
+            ) : activePage === 'quality-control' ? (
+                <QualityControl onNavigate={handleNavigate} />
             ) : activePage === 'playtest-lab' ? (
                 <PlaytestLab />
             ) : activePage === 'screenshots' ? (

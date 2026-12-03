@@ -46,7 +46,7 @@ export const navigationGroups: NavigationGroup[] = [
                 id: 'case-factory',
                 label: 'AI Case Factory',
                 icon: '✦',
-                description: 'Generate and import AI-written mysteries',
+                description: 'Build creative briefs and AI authoring prompts',
             },
             {
                 id: 'quality-control',

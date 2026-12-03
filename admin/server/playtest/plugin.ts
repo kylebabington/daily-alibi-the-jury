@@ -33,10 +33,15 @@ export function playtestPlugin(): Plugin {
                         pathname === '/playtest/screenshots' ||
                         pathname.startsWith('/playtest/screenshots/');
 
+                    const isCaseFactoryRequest =
+                        pathname === '/playtest/case-factory' ||
+                        pathname.startsWith('/playtest/case-factory/');
+
                     if (
                         !isGameplayRequest &&
                         !isPlaytestSessionRequest &&
-                        !isScreenshotRequest
+                        !isScreenshotRequest &&
+                        !isCaseFactoryRequest
                     ) {
                         next();
                         return;

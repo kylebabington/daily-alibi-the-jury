@@ -44,16 +44,34 @@ import {
     createScreenshotsApi,
 } from '../screenshots/api';
 
+import {
+    createCaseFactoryApi,
+} from '../case-factory/api';
+
+import {
+    createDraftStore,
+} from '../case-factory/store';
+
 export function createPlaytestApi(
     store: PlaytestSessionStore = playtestSessions,
     options: {
         artifactRoot?: string;
+        caseFactoryDraftRoot?: string;
     } = {}
 ) {
     const api = new Hono();
     api.route(
         '/',
         createScreenshotsApi(options.artifactRoot)
+    );
+
+    api.route(
+        '/',
+        createCaseFactoryApi(
+            options.caseFactoryDraftRoot
+                ? createDraftStore(options.caseFactoryDraftRoot)
+                : undefined
+        )
     );
 
     // All playtest responses must remain uncached.

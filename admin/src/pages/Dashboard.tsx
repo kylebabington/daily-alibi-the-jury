@@ -45,7 +45,7 @@ const quickActions: {
         {
             page: 'case-factory',
             label: 'AI Case Factory',
-            description: 'Generate and import new mysteries',
+            description: 'Create briefs and authoring prompts',
             icon: '✦',
         },
         {

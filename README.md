@@ -28,6 +28,42 @@ Use Node.js 24+ (see `package.json` engines).
 - `npm run screenshots`: Run the screenshot CLI.
 - `npm run screenshots:typecheck` / `npm run screenshots:test`: Screenshot tooling checks.
 
+## Command Center and Case Factory
+
+The local Command Center (`npm run admin:dev`) supports case operations, Playtest Lab, Screenshot Studio, AI Case Factory, and Quality Control.
+
+The authoritative AI Case Factory contract — authoring envelope, narrative quality rules, difficulty profiles, validation strategy, and draft-to-production workflow — lives in [docs/case-factory/AI_CASE_AUTHORING_CONTRACT.md](docs/case-factory/AI_CASE_AUTHORING_CONTRACT.md).
+
+### AI Case Factory (brief and prompt)
+
+1. Run `npm run admin:dev` and open `http://127.0.0.1:5174`.
+2. Open **AI Case Factory** in the sidebar.
+3. Review the proposed case identity (highest registered number + 1). It is **not reserved** until a later workflow stage.
+4. Choose category and difficulty. Optionally set setting, theme, time period, and creative direction, or click **Surprise Me**.
+5. Click **Generate Authoring Prompt**, then **Copy Prompt** or **Download Prompt**.
+6. Paste the prompt into a fresh external AI conversation (ChatGPT, Cursor, etc.).
+
+### JSON import and local drafts
+
+1. After receiving AI JSON, paste it into **Mystery JSON** or select a local `.json` file.
+2. Click **Validate Mystery**. The importer checks resource limits, structure, production integrity, registry conflicts, and the factory 300-point policy.
+3. On failure, use **Copy AI Correction Prompt**, correct externally, and re-import.
+4. On success, optionally **Save Validated Draft**. Drafts are stored under `artifacts/case-factory/drafts/` (gitignored), begin unapproved, and can be reopened from **Saved Drafts**.
+5. Human approval, export, and production registration remain deferred. External AI generation remains manual.
+
+Imported identity must match the proposed case identity. Local draft checks are machine-local and do not reserve production numbers.
+
+### Quality Control (reviews and revisions)
+
+1. Open **Quality Control** and refresh the saved draft list.
+2. Select a draft. Generate the **Blind Prompt** (public case only) in a fresh AI conversation, then paste the structured review JSON.
+3. Generate the **Adversarial Prompt** (includes the private solution) in a separate conversation, then paste findings.
+4. Independent verdict comparison and blocking/advisory findings are displayed. Reviews never establish approval.
+5. Generate a **Revision Prompt**, paste corrected complete JSON, **Validate Replacement**, then confirm **Save New Revision**.
+6. Content-changing revisions increment the trusted revision, keep the draft UUID and case identity, outdated prior reviews, and keep approval unapproved. Identical content is a no-op.
+7. In **Stage C**, acknowledge required findings, then **Approve Draft**, **Request Revision**, or **Reject Draft**.
+8. When approved, **Download Production JSON** (`public` + `solution` only) or generate a **Cursor Registration Prompt**. Export does not register, deploy, upload, or publish.
+
 ## Command Center Screenshot Studio
 
 Screenshot Studio is **local development only**. It is not a Reddit production entrypoint.
